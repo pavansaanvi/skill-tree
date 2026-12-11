@@ -1,0 +1,1570 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Skill Tree AI</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f4f7fb;
+            color: #1f2937;
+        }
+
+        button,
+        input,
+        textarea,
+        select {
+            font: inherit;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* ---------- AUTH ---------- */
+
+        .auth-page {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+        }
+
+        .auth-card {
+            width: 100%;
+            max-width: 450px;
+            background: white;
+            padding: 35px;
+            border-radius: 20px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+        }
+
+        .logo {
+            text-align: center;
+            font-size: 32px;
+            font-weight: 800;
+            color: #5b5ce2;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #6b7280;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 7px;
+        }
+
+        input,
+        textarea,
+        select {
+            width: 100%;
+            border: 1px solid #d1d5db;
+            border-radius: 10px;
+            padding: 12px 14px;
+            outline: none;
+            background: white;
+        }
+
+        input:focus,
+        textarea:focus,
+        select:focus {
+            border-color: #6366f1;
+            box-shadow: 0 0 0 3px rgba(99,102,241,0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 90px;
+        }
+
+        .primary-btn {
+            width: 100%;
+            border: none;
+            padding: 13px;
+            border-radius: 10px;
+            background: #6366f1;
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .primary-btn:hover {
+            background: #4f46e5;
+            transform: translateY(-1px);
+        }
+
+        .secondary-btn {
+            border: 1px solid #6366f1;
+            color: #6366f1;
+            background: white;
+            padding: 10px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .auth-switch {
+            text-align: center;
+            margin-top: 20px;
+            color: #6b7280;
+        }
+
+        .auth-switch span {
+            color: #6366f1;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .error {
+            color: #dc2626;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+
+        .success {
+            color: #16a34a;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+
+        /* ---------- DASHBOARD ---------- */
+
+        .dashboard {
+            min-height: 100vh;
+        }
+
+        .navbar {
+            height: 70px;
+            background: white;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 30px;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .nav-brand {
+            font-size: 24px;
+            font-weight: 800;
+            color: #5b5ce2;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .xp-badge {
+            background: #eef2ff;
+            color: #4f46e5;
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-weight: 700;
+        }
+
+        .logout-btn {
+            border: none;
+            background: #fee2e2;
+            color: #dc2626;
+            padding: 8px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .container {
+            width: 95%;
+            max-width: 1200px;
+            margin: 30px auto;
+        }
+
+        .welcome {
+            margin-bottom: 25px;
+        }
+
+        .welcome h1 {
+            font-size: 32px;
+            margin-bottom: 5px;
+        }
+
+        .welcome p {
+            color: #6b7280;
+        }
+
+        /* ---------- CARDS ---------- */
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+            margin-bottom: 25px;
+        }
+
+        .card h2 {
+            margin-bottom: 20px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 22px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+        }
+
+        .stat-title {
+            color: #6b7280;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 800;
+            color: #4f46e5;
+        }
+
+        /* ---------- ROADMAP ---------- */
+
+        .roadmap {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .skill-card {
+            border: 1px solid #e5e7eb;
+            border-radius: 14px;
+            padding: 20px;
+            transition: 0.2s;
+        }
+
+        .skill-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.06);
+        }
+
+        .skill-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 15px;
+        }
+
+        .skill-name {
+            font-size: 19px;
+            font-weight: 750;
+            margin-bottom: 8px;
+        }
+
+        .level {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            background: #f3f4f6;
+        }
+
+        .beginner {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .intermediate {
+            background: #fef3c7;
+            color: #b45309;
+        }
+
+        .advanced {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .status {
+            padding: 7px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .status-pending {
+            background: #f3f4f6;
+            color: #4b5563;
+        }
+
+        .status-progress {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .status-completed {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .skill-info {
+            margin-top: 15px;
+            color: #4b5563;
+            line-height: 1.6;
+        }
+
+        .skill-info div {
+            margin: 6px 0;
+        }
+
+        .skill-info strong {
+            color: #111827;
+        }
+
+        .resource-link {
+            color: #4f46e5;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .resource-link:hover {
+            text-decoration: underline;
+        }
+
+        .skill-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .status-btn {
+            border: none;
+            padding: 8px 13px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .progress-btn {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .complete-btn {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        /* ---------- LOADING ---------- */
+
+        .loading {
+            text-align: center;
+            padding: 30px;
+            color: #6b7280;
+        }
+
+        .spinner {
+            width: 30px;
+            height: 30px;
+            border: 4px solid #e5e7eb;
+            border-top-color: #6366f1;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .empty {
+            text-align: center;
+            padding: 40px;
+            color: #6b7280;
+        }
+
+        /* ---------- RESPONSIVE ---------- */
+
+        @media (max-width: 768px) {
+            .grid,
+            .stats {
+                grid-template-columns: 1fr;
+            }
+
+            .navbar {
+                padding: 0 15px;
+            }
+
+            .nav-brand {
+                font-size: 20px;
+            }
+
+            .xp-badge {
+                display: none;
+            }
+
+            .container {
+                width: 92%;
+            }
+
+            .skill-header {
+                flex-direction: column;
+            }
+
+            .welcome h1 {
+                font-size: 25px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- ================= LOGIN ================= -->
+
+<section id="loginPage" class="auth-page">
+
+    <div class="auth-card">
+
+        <div class="logo">🌱 Skill Tree AI</div>
+
+        <p class="subtitle">
+            Build your personalized career roadmap
+        </p>
+
+        <div id="loginError" class="error hidden"></div>
+
+        <form id="loginForm">
+
+            <div class="form-group">
+                <label>Email</label>
+                <input
+                    type="email"
+                    id="loginEmail"
+                    placeholder="Enter your email"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label>Password</label>
+                <input
+                    type="password"
+                    id="loginPassword"
+                    placeholder="Enter your password"
+                    required
+                >
+            </div>
+
+            <button type="submit" class="primary-btn">
+                Login
+            </button>
+
+        </form>
+
+        <div class="auth-switch">
+            Don't have an account?
+            <span onclick="showRegister()">Create Account</span>
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ================= REGISTER ================= -->
+
+<section id="registerPage" class="auth-page hidden">
+
+    <div class="auth-card">
+
+        <div class="logo">🌱 Skill Tree AI</div>
+
+        <p class="subtitle">
+            Create your student account
+        </p>
+
+        <div id="registerError" class="error hidden"></div>
+
+        <div id="registerSuccess" class="success hidden"></div>
+
+        <form id="registerForm">
+
+            <div class="form-group">
+                <label>Full Name</label>
+                <input
+                    type="text"
+                    id="registerName"
+                    placeholder="Your name"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label>USN</label>
+                <input
+                    type="text"
+                    id="registerUsn"
+                    placeholder="University Student Number"
+                >
+            </div>
+
+            <div class="form-group">
+                <label>Email</label>
+                <input
+                    type="email"
+                    id="registerEmail"
+                    placeholder="student@example.com"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label>Password</label>
+                <input
+                    type="password"
+                    id="registerPassword"
+                    placeholder="Create a password"
+                    minlength="6"
+                    required
+                >
+            </div>
+
+            <button type="submit" class="primary-btn">
+                Create Account
+            </button>
+
+        </form>
+
+        <div class="auth-switch">
+            Already have an account?
+            <span onclick="showLogin()">Login</span>
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ================= DASHBOARD ================= -->
+
+<section id="dashboardPage" class="dashboard hidden">
+
+    <nav class="navbar">
+
+        <div class="nav-brand">
+            🌱 Skill Tree AI
+        </div>
+
+        <div class="nav-right">
+
+            <div class="xp-badge">
+                ⭐ <span id="navXP">0</span> XP
+            </div>
+
+            <button class="logout-btn" onclick="logout()">
+                Logout
+            </button>
+
+        </div>
+
+    </nav>
+
+
+    <main class="container">
+
+        <div class="welcome">
+
+            <h1>
+                Welcome, <span id="userName">Student</span> 👋
+            </h1>
+
+            <p>
+                Build your skills, complete projects and reach your career goal.
+            </p>
+
+        </div>
+
+
+        <!-- STATS -->
+
+        <div class="stats">
+
+            <div class="stat-card">
+
+                <div class="stat-title">
+                    Career Goal
+                </div>
+
+                <div
+                    class="stat-value"
+                    id="careerGoal"
+                    style="font-size:20px;"
+                >
+                    -
+                </div>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <div class="stat-title">
+                    Skills Completed
+                </div>
+
+                <div
+                    class="stat-value"
+                    id="completedCount"
+                >
+                    0
+                </div>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <div class="stat-title">
+                    Total XP
+                </div>
+
+                <div
+                    class="stat-value"
+                    id="totalXP"
+                >
+                    0
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- PROFILE / ANALYSIS -->
+
+        <div class="card">
+
+            <h2>🎯 Generate Your Career Roadmap</h2>
+
+            <div class="grid">
+
+                <div class="form-group">
+
+                    <label>
+                        Career Goal
+                    </label>
+
+                    <select id="careerGoalInput">
+
+                        <option value="Full Stack Developer">
+                            Full Stack Developer
+                        </option>
+
+                        <option value="AI / Machine Learning Engineer">
+                            AI / Machine Learning Engineer
+                        </option>
+
+                        <option value="Data Scientist">
+                            Data Scientist
+                        </option>
+
+                        <option value="Cybersecurity Analyst">
+                            Cybersecurity Analyst
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>
+                        Existing Skills
+                    </label>
+
+                    <input
+                        type="text"
+                        id="existingSkills"
+                        placeholder="Python, HTML, SQL"
+                    >
+
+                </div>
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label>
+                    Interests
+                </label>
+
+                <textarea
+                    id="interests"
+                    placeholder="Example: I enjoy web development, AI and building useful applications..."
+                ></textarea>
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label>
+                    Gemini API Key
+                    <small style="color:#6b7280;">
+                        (Optional)
+                    </small>
+                </label>
+
+                <input
+                    type="password"
+                    id="apiKey"
+                    placeholder="Enter Gemini API key for AI-generated roadmap"
+                >
+
+            </div>
+
+
+            <button
+                class="primary-btn"
+                onclick="generateRoadmap()"
+                id="generateBtn"
+            >
+                🚀 Generate My Roadmap
+            </button>
+
+            <div
+                id="analysisMessage"
+                style="margin-top:15px;"
+            ></div>
+
+        </div>
+
+
+        <!-- ROADMAP -->
+
+        <div class="card">
+
+            <h2>🗺️ Your Skill Roadmap</h2>
+
+            <div id="roadmapContainer">
+
+                <div class="empty">
+                    Generate your roadmap to get started.
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+</section>
+
+
+<script>
+
+    let currentUserId = localStorage.getItem("user_id");
+
+
+    /* =========================
+       PAGE SWITCHING
+    ========================= */
+
+    function showLogin() {
+
+        document
+            .getElementById("loginPage")
+            .classList.remove("hidden");
+
+        document
+            .getElementById("registerPage")
+            .classList.add("hidden");
+
+        document
+            .getElementById("dashboardPage")
+            .classList.add("hidden");
+    }
+
+
+    function showRegister() {
+
+        document
+            .getElementById("loginPage")
+            .classList.add("hidden");
+
+        document
+            .getElementById("registerPage")
+            .classList.remove("hidden");
+
+        document
+            .getElementById("dashboardPage")
+            .classList.add("hidden");
+    }
+
+
+    function showDashboard() {
+
+        document
+            .getElementById("loginPage")
+            .classList.add("hidden");
+
+        document
+            .getElementById("registerPage")
+            .classList.add("hidden");
+
+        document
+            .getElementById("dashboardPage")
+            .classList.remove("hidden");
+
+        loadUser();
+    }
+
+
+    /* =========================
+       REGISTER
+    ========================= */
+
+    document
+        .getElementById("registerForm")
+        .addEventListener("submit", async function(e) {
+
+            e.preventDefault();
+
+            const errorBox =
+                document.getElementById("registerError");
+
+            const successBox =
+                document.getElementById("registerSuccess");
+
+            errorBox.classList.add("hidden");
+            successBox.classList.add("hidden");
+
+            const data = {
+
+                name:
+                    document.getElementById("registerName").value,
+
+                usn:
+                    document.getElementById("registerUsn").value,
+
+                email:
+                    document.getElementById("registerEmail").value,
+
+                password:
+                    document.getElementById("registerPassword").value
+            };
+
+
+            try {
+
+                const response =
+                    await fetch("/api/register", {
+
+                        method: "POST",
+
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+
+                        body: JSON.stringify(data)
+                    });
+
+
+                const result =
+                    await response.json();
+
+
+                if (!response.ok) {
+
+                    errorBox.textContent =
+                        result.message || "Registration failed.";
+
+                    errorBox.classList.remove("hidden");
+
+                    return;
+                }
+
+
+                successBox.textContent =
+                    "Account created successfully. You can now login.";
+
+                successBox.classList.remove("hidden");
+
+                document
+                    .getElementById("registerForm")
+                    .reset();
+
+
+                setTimeout(() => {
+
+                    showLogin();
+
+                }, 1200);
+
+
+            } catch(error) {
+
+                errorBox.textContent =
+                    "Server error. Please try again.";
+
+                errorBox.classList.remove("hidden");
+
+            }
+
+        });
+
+
+    /* =========================
+       LOGIN
+    ========================= */
+
+    document
+        .getElementById("loginForm")
+        .addEventListener("submit", async function(e) {
+
+            e.preventDefault();
+
+            const errorBox =
+                document.getElementById("loginError");
+
+            errorBox.classList.add("hidden");
+
+
+            const data = {
+
+                email:
+                    document.getElementById("loginEmail").value,
+
+                password:
+                    document.getElementById("loginPassword").value
+
+            };
+
+
+            try {
+
+                const response =
+                    await fetch("/api/login", {
+
+                        method: "POST",
+
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+
+                        body: JSON.stringify(data)
+
+                    });
+
+
+                const result =
+                    await response.json();
+
+
+                if (!response.ok) {
+
+                    errorBox.textContent =
+                        result.message || "Invalid credentials.";
+
+                    errorBox.classList.remove("hidden");
+
+                    return;
+                }
+
+
+                currentUserId =
+                    result.user_id;
+
+                localStorage.setItem(
+                    "user_id",
+                    currentUserId
+                );
+
+
+                showDashboard();
+
+
+            } catch(error) {
+
+                errorBox.textContent =
+                    "Unable to connect to server.";
+
+                errorBox.classList.remove("hidden");
+
+            }
+
+        });
+
+
+    /* =========================
+       LOAD USER
+    ========================= */
+
+    async function loadUser() {
+
+        if (!currentUserId) {
+
+            showLogin();
+
+            return;
+        }
+
+
+        try {
+
+            const response =
+                await fetch(
+                    `/api/user/${currentUserId}`
+                );
+
+
+            if (!response.ok) {
+
+                logout();
+
+                return;
+            }
+
+
+            const data =
+                await response.json();
+
+
+            const user =
+                data.user;
+
+
+            document.getElementById("userName")
+                .textContent =
+                user.name || "Student";
+
+
+            document.getElementById("careerGoal")
+                .textContent =
+                user.career_goal || "-";
+
+
+            document.getElementById("navXP")
+                .textContent =
+                user.xp || 0;
+
+
+            document.getElementById("totalXP")
+                .textContent =
+                user.xp || 0;
+
+
+            document.getElementById("careerGoalInput")
+                .value =
+                user.career_goal ||
+                "Full Stack Developer";
+
+
+            document.getElementById("existingSkills")
+                .value =
+                user.existing_skills || "";
+
+
+            document.getElementById("interests")
+                .value =
+                user.interests || "";
+
+
+            renderRoadmap(data.roadmap || []);
+
+
+        } catch(error) {
+
+            console.error(error);
+
+        }
+
+    }
+
+
+    /* =========================
+       GENERATE ROADMAP
+    ========================= */
+
+    async function generateRoadmap() {
+
+        const button =
+            document.getElementById("generateBtn");
+
+        const message =
+            document.getElementById("analysisMessage");
+
+
+        const careerGoal =
+            document.getElementById("careerGoalInput").value;
+
+        const existingSkills =
+            document.getElementById("existingSkills").value;
+
+        const interests =
+            document.getElementById("interests").value;
+
+        const apiKey =
+            document.getElementById("apiKey").value;
+
+
+        if (!currentUserId) {
+
+            alert("Please login first.");
+
+            return;
+        }
+
+
+        button.disabled = true;
+
+        button.textContent =
+            "⏳ Generating...";
+
+
+        message.innerHTML =
+            `<div class="loading">
+                <div class="spinner"></div>
+                Creating your personalized roadmap...
+            </div>`;
+
+
+        try {
+
+            const response =
+                await fetch("/api/analyze", {
+
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify({
+
+                        user_id:
+                            Number(currentUserId),
+
+                        career_goal:
+                            careerGoal,
+
+                        existing_skills:
+                            existingSkills,
+
+                        interests:
+                            interests,
+
+                        api_key:
+                            apiKey
+
+                    })
+
+                });
+
+
+            const result =
+                await response.json();
+
+
+            if (!response.ok) {
+
+                throw new Error(
+                    result.message ||
+                    "Unable to generate roadmap."
+                );
+
+            }
+
+
+            message.innerHTML =
+                `<div class="success">
+                    ✓ Roadmap generated successfully.
+                    <br>
+                    <small>Source: ${escapeHtml(result.source || "AI")}</small>
+                </div>`;
+
+
+            await loadUser();
+
+
+        } catch(error) {
+
+            message.innerHTML =
+                `<div class="error">
+                    ${escapeHtml(error.message)}
+                </div>`;
+
+        } finally {
+
+            button.disabled = false;
+
+            button.textContent =
+                "🚀 Generate My Roadmap";
+
+        }
+
+    }
+
+
+    /* =========================
+       RENDER ROADMAP
+    ========================= */
+
+    function renderRoadmap(roadmap) {
+
+        const container =
+            document.getElementById("roadmapContainer");
+
+
+        if (!roadmap.length) {
+
+            container.innerHTML =
+                `<div class="empty">
+                    No roadmap available yet.
+                    Generate your roadmap above.
+                </div>`;
+
+            document.getElementById("completedCount")
+                .textContent = "0";
+
+            return;
+        }
+
+
+        let completed = 0;
+
+
+        container.innerHTML = roadmap.map(item => {
+
+            if (item.status === "Completed") {
+
+                completed++;
+
+            }
+
+
+            const levelClass =
+                item.level
+                    ? item.level.toLowerCase()
+                    : "";
+
+
+            let statusClass =
+                "status-pending";
+
+            if (item.status === "Completed") {
+
+                statusClass =
+                    "status-completed";
+
+            } else if (item.status === "In Progress") {
+
+                statusClass =
+                    "status-progress";
+
+            }
+
+
+            return `
+
+                <div class="skill-card">
+
+                    <div class="skill-header">
+
+                        <div>
+
+                            <div class="skill-name">
+                                ${escapeHtml(item.skill_name)}
+                            </div>
+
+                            <span class="level ${levelClass}">
+                                ${escapeHtml(item.level)}
+                            </span>
+
+                        </div>
+
+                        <span class="status ${statusClass}">
+                            ${escapeHtml(item.status)}
+                        </span>
+
+                    </div>
+
+
+                    <div class="skill-info">
+
+                        <div>
+                            📅
+                            <strong>Weekly Goal:</strong>
+                            ${escapeHtml(item.weekly_goal)}
+                        </div>
+
+
+                        <div>
+                            📚
+                            <strong>Resource:</strong>
+
+                            <a
+                                class="resource-link"
+                                href="${safeUrl(item.resource_url)}"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >
+                                ${escapeHtml(item.resource_title)}
+                            </a>
+
+                        </div>
+
+
+                        <div>
+                            💡
+                            <strong>Mini Project:</strong>
+                            ${escapeHtml(item.mini_project)}
+                        </div>
+
+                    </div>
+
+
+                    <div class="skill-actions">
+
+                        <button
+                            class="status-btn progress-btn"
+                            onclick="updateStatus(${item.id}, 'In Progress')"
+                        >
+                            🔵 In Progress
+                        </button>
+
+
+                        <button
+                            class="status-btn complete-btn"
+                            onclick="updateStatus(${item.id}, 'Completed')"
+                        >
+                            ✅ Completed
+                        </button>
+
+                    </div>
+
+                </div>
+
+            `;
+
+        }).join("");
+
+
+        document.getElementById("completedCount")
+            .textContent =
+            `${completed}/${roadmap.length}`;
+
+    }
+
+
+    /* =========================
+       UPDATE STATUS
+    ========================= */
+
+    async function updateStatus(roadmapId, status) {
+
+        try {
+
+            const response =
+                await fetch(
+                    `/api/status/${roadmapId}`,
+                    {
+
+                        method: "POST",
+
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+
+                        body: JSON.stringify({
+
+                            status: status,
+
+                            user_id:
+                                Number(currentUserId)
+
+                        })
+
+                    }
+                );
+
+
+            const result =
+                await response.json();
+
+
+            if (!response.ok) {
+
+                throw new Error(
+                    result.message ||
+                    "Could not update status."
+                );
+
+            }
+
+
+            document.getElementById("navXP")
+                .textContent =
+                result.xp;
+
+
+            document.getElementById("totalXP")
+                .textContent =
+                result.xp;
+
+
+            await loadUser();
+
+
+        } catch(error) {
+
+            alert(error.message);
+
+        }
+
+    }
+
+
+    /* =========================
+       LOGOUT
+    ========================= */
+
+    function logout() {
+
+        localStorage.removeItem("user_id");
+
+        currentUserId = null;
+
+        document
+            .getElementById("loginForm")
+            .reset();
+
+        showLogin();
+
+    }
+
+
+    /* =========================
+       SECURITY HELPERS
+    ========================= */
+
+    function escapeHtml(value) {
+
+        if (value === null ||
+            value === undefined) {
+
+            return "";
+
+        }
+
+
+        return String(value)
+
+            .replace(/&/g, "&amp;")
+
+            .replace(/</g, "&lt;")
+
+            .replace(/>/g, "&gt;")
+
+            .replace(/"/g, "&quot;")
+
+            .replace(/'/g, "&#039;");
+
+    }
+
+
+    function safeUrl(url) {
+
+        if (!url) {
+
+            return "#";
+
+        }
+
+
+        try {
+
+            const parsed =
+                new URL(url, window.location.origin);
+
+
+            if (
+                parsed.protocol === "http:" ||
+                parsed.protocol === "https:"
+            ) {
+
+                return parsed.href;
+
+            }
+
+        } catch(error) {
+
+            return "#";
+
+        }
+
+
+        return "#";
+
+    }
+
+
+    /* =========================
+       INITIAL LOAD
+    ========================= */
+
+    if (currentUserId) {
+
+        showDashboard();
+
+    } else {
+
+        showLogin();
+
+    }
+
+</script>
+
+</body>
+</html>
+```
